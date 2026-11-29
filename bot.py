@@ -13,11 +13,16 @@ It buys ONE ticket; alert mode is the default.
 
 Never prints personal info, so public Actions logs are safe.
 
-Alerts go only to each person's own ntfy topic from the prefs app (NYU_PREFS_URL).
-There is no shared/fallback topic: if prefs can't be loaded, that run sends nothing.
+Alerts go only to each person's own ntfy topic. Preferences come from the encrypted
+files the prefs app commits to this repo's "prefs" branch (checked out at NYU_PREFS_DIR),
+so reading them costs no network call. There is no shared/fallback topic: if prefs
+can't be read, that run sends nothing, and after 3 such runs in a row NYU_ADMIN_TOPIC
+gets one heads-up.
 
 Env:
-  NYU_PREFS_URL      prefs app base URL
+  NYU_PREFS_DIR      checkout of the prefs branch (users/*.enc)
+  PREFS_KEY          base64 AES-256 key shared with the prefs app
+  NYU_ADMIN_TOPIC    ntfy topic for "the bot can't read prefs" warnings (optional)
   NYU_TARGETS        "any" (default) | "today" | "11/20 12/04"
   NYU_LGA_URL        LaGuardia page (default below)
   NYU_BEACON_URL     Beacon page; Beacon is skipped until this is set
@@ -29,6 +34,7 @@ Env:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import json
@@ -47,6 +53,7 @@ DEFAULT_LGA_URL = "https://www.nyurban.com/open-play-volleyball-no/?id=6&gametyp
 ROOT = Path(os.environ.get("NYU_DATA_DIR") or Path(__file__).parent)
 STATE_FILE = ROOT / "state.json"
 SIGHTINGS_FILE = ROOT / "sightings.csv"
+CATALOG_FILE = ROOT / "catalog.json"  # read by the prefs page for its venue/level pickers
 SHOTS_DIR = ROOT / "shots"
 
 BLOCKING = {"pending", "purchased", "unknown", "failed"}
@@ -225,44 +232,69 @@ def scan_all(page: Page, url: str) -> dict:
 
 # ---------- per-person preferences (Vercel app) ----------
 
-PREFS_AUDIENCE = "nyurban-prefs"
+PREFS_AAD = b"nyurban-prefs-v1"  # must match web/lib/store.js
+PREFS_FAIL_ALERT_AFTER = 3
 
 
-def oidc_token() -> str | None:
-    url, tok = env("ACTIONS_ID_TOKEN_REQUEST_URL"), env("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
-    if not (url and tok):
-        return None
-    req = urllib.request.Request(f"{url}&audience={PREFS_AUDIENCE}", headers={"Authorization": f"bearer {tok}"})
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return json.load(r)["value"]
+def decrypt_prefs(text: str, key_b64: str) -> dict:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    d = json.loads(text)
+    if d.get("v") != 1:
+        raise ValueError("unknown prefs format")
+    pt = AESGCM(base64.b64decode(key_b64)).decrypt(base64.b64decode(d["iv"]), base64.b64decode(d["ct"]), PREFS_AAD)
+    return json.loads(pt)
 
 
-def prefs_api(method: str, body: dict | None = None):
-    base = env("NYU_PREFS_URL").rstrip("/")
-    if not base:
-        return None
-    jwt = oidc_token()
-    if not jwt:
-        return None
-    req = urllib.request.Request(
-        f"{base}/api/bot", method=method,
-        data=json.dumps(body).encode() if body is not None else None,
-        headers={"Authorization": f"Bearer {jwt}", "Content-Type": "application/json", "User-Agent": "nyurban-bot"},
-    )
-    with urllib.request.urlopen(req, timeout=15) as r:
-        return json.load(r)
+def bot_user(u: dict) -> dict:
+    """The subset of a person's prefs the bot needs (same shape the old /api/bot returned)."""
+    return {
+        "id": u["token"][:6],
+        "name": u.get("name", ""),
+        "topic": u.get("topic", ""),
+        "paused": bool(u.get("paused")),
+        "levels": u.get("levels") or [],
+        "rules": u.get("rules") or [],
+        "snooze": u.get("snooze") or [],
+        "maxFreq": u.get("maxFreq") or 0,
+        "quiet": u.get("quiet") or QUIET_DEFAULT,
+    }
 
 
 def load_users() -> tuple[list[dict], str]:
+    """Returns (users, source). source is "prefs" only when every file was read;
+    "partial" (some files unreadable) still alerts but never prunes throttle state."""
     if env("NYU_USERS_FILE"):  # tests
         return json.loads(Path(env("NYU_USERS_FILE")).read_text()), "file"
-    try:
-        data = prefs_api("GET")
-        if data is not None:
-            return data.get("users", []), "prefs"
-    except Exception as e:
-        log(f"prefs fetch failed ({type(e).__name__}: {str(e)[:80]}); no alerts this run")
-    return [], "none"
+    pdir, key = env("NYU_PREFS_DIR"), env("PREFS_KEY")
+    if not pdir or not key:
+        log("prefs: NYU_PREFS_DIR or PREFS_KEY not set; no alerts this run")
+        return [], "none"
+    root = Path(pdir)
+    if not root.is_dir():
+        log(f"prefs: {pdir} missing (prefs branch not checked out?); no alerts this run")
+        return [], "none"
+    users, bad = [], 0
+    for f in sorted((root / "users").glob("*.enc")):
+        try:
+            users.append(bot_user(decrypt_prefs(f.read_text(), key)))
+        except Exception as e:
+            bad += 1
+            log(f"prefs: couldn't read {f.name} ({type(e).__name__})")
+    if bad and not users:
+        return [], "none"
+    return users, ("partial" if bad else "prefs")
+
+
+def watch_prefs_health(state: dict, source: str) -> None:
+    """Fail loudly: one push to the admin after N straight runs that couldn't read prefs."""
+    if source in ("prefs", "partial", "file"):
+        state.pop("prefs_fail", None)
+        return
+    n = int(state.get("prefs_fail", 0)) + 1
+    state["prefs_fail"] = n
+    if n == PREFS_FAIL_ALERT_AFTER:
+        notify(f"Volleyball bot can't read anyone's prefs ({n} runs in a row), so nobody is getting alerts. Check the Actions log.",
+               env("NYU_ADMIN_TOPIC"), who="admin")
 
 
 def norm_date(d: str) -> str:
@@ -735,12 +767,11 @@ def probe(page: Page) -> int:
         for r in rows:
             print(f"    {r['date']} {r['start']} | level={r['level']!r} gym={r['gym']!r} court={r['court']} | {r['status']}", flush=True)
     log(f"catalog: {json.dumps(build_catalog(scans))[:600]}")
-    if env("NYU_PREFS_URL"):
-        try:
-            users, source = load_users()
-            log(f"prefs: source={source} people={len(users)}")
-        except Exception as e:
-            log(f"prefs: error {type(e).__name__}")
+    try:
+        users, source = load_users()
+        log(f"prefs: source={source} people={len(users)}")
+    except Exception as e:
+        log(f"prefs: error {type(e).__name__}")
     if env("NYU_PROBE_CHECKOUT") != "1":
         return 0
     # 2. checkout dry run
@@ -825,6 +856,7 @@ def alert(page: Page, url: str) -> int:
         log(f"row key format changed (v{state.get('key_version')} -> v{KEY_VERSION}); re-baselining without alerts")
     users, source = load_users()
     log(f"people: {len(users)} ({source}); active: {sum(1 for u in users if not u.get('paused'))}")
+    watch_prefs_health(state, source)
 
     scans = scan_all(page, url)
     new_seen: dict = {}
@@ -857,22 +889,23 @@ def alert(page: Page, url: str) -> int:
         state["key_version"] = KEY_VERSION
     catalog = build_catalog(scans)
     digest = json.dumps(catalog, sort_keys=True)
-    if source == "prefs" and digest != state.get("catalog_digest") and all(v is not None for v in scans.values()):
-        try:
-            prefs_api("POST", {"venues": catalog})
-            state["catalog_digest"] = digest
-            log("catalog published")
-        except Exception as e:
-            log(f"catalog publish failed ({type(e).__name__})")
+    if (digest != state.get("catalog_digest") or not CATALOG_FILE.exists()) and all(v is not None for v in scans.values()):
+        CATALOG_FILE.write_text(json.dumps({"updated": now().isoformat(timespec="seconds"), "venues": catalog}, indent=2, sort_keys=True) + "\n")
+        state["catalog_digest"] = digest
+        log("catalog published")
     save_state(state)
 
     sent = flush(state, users, per_user, new_seen, rows_now, prune=(source == "prefs"), click=url)
     save_state(state)
-    if sent and source == "prefs":
-        try:  # admin telemetry: how many alerts each person got
-            prefs_api("POST", {"sent": sent})
-        except Exception as e:
-            log(f"alert stats publish failed ({type(e).__name__})")
+    if sent:  # admin telemetry: how many alerts each person got (keyed by hash; this repo is public)
+        stats = state.setdefault("stats", {})
+        at = now().isoformat(timespec="seconds")
+        for uid, n in sent.items():
+            st = stats.setdefault(throttle_id(uid), {"pushes": 0, "openings": 0})
+            st["pushes"] += 1
+            st["openings"] += int(n)
+            st["last"] = at
+        save_state(state)
     if not per_user:
         log("new openings, but nobody's preferences match" if any_new else "no new openings")
     return 0

@@ -46,4 +46,9 @@ grep -q "NOTIFY\[kai\]" <<<"$OUT1"                                    && fail "p
 grep -q "no new openings" <<<"$OUT2"                                  || fail "repeat run re-alerted"
 grep -q "\[venue Clinics\] 1 sessions; levels=\['Beginner Clinic'\]" <<<"$OUT3" || fail "probe clinics"
 grep -q "\[venue W50\] 1 sessions" <<<"$OUT3"                          || fail "probe W50"
+python3 - "$DATA" <<'PY2' || fail "catalog.json / alert stats not written"
+import json,sys; d=sys.argv[1]
+assert "LGA" in json.load(open(d+"/catalog.json"))["venues"]
+st=json.load(open(d+"/state.json"))["stats"]; assert len(st)==2 and all(v["pushes"]==1 for v in st.values()), st
+PY2
 echo PASS

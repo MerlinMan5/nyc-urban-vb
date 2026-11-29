@@ -24,7 +24,18 @@ Every status change is appended to `sightings.csv` (venue, session, court, statu
 
 ## Setup
 
-1. Alerts go only to each person's own ntfy topic, set up from the prefs app (Vercel). There is no shared topic; add people from the admin page and send them their link.
+1. Alerts go only to each person's own ntfy topic, set up from the prefs app (Vercel, in `web/`). There is no shared topic; add people from the admin page and send them their link.
+2. Prefs are stored in this repo, not in a database: the prefs app commits one encrypted file per person (`users/<hash>.enc`, AES-256-GCM) to the orphan `prefs` branch, and the bot reads them from its own checkout. The branch is created on the first save. The bot writes `catalog.json` (venues/levels/dates for the prefs page) and alert counts (`stats` in `state.json`) to `main`.
+
+   | Where | Name | Value |
+   |---|---|---|
+   | Repo secret | `PREFS_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`) |
+   | Repo secret | `NYU_ADMIN_TOPIC` | your ntfy topic; warned once if the bot can't read prefs 3 runs in a row |
+   | Vercel env | `PREFS_KEY` | same value as the secret |
+   | Vercel env | `GH_PREFS_TOKEN` | fine-grained PAT, this repo only, Contents: read & write |
+   | Vercel env | `ADMIN_TOKEN` | admin page password |
+
+   Restore someone with their old link and ntfy topic: `/api/admin?k=ADMIN&action=create&name=NAME&token=OLD_TOKEN&topic=OLD_TOPIC`.
 
 Venues are tabs on the same signup page, so the bot clicks "Laguardia" and "Beacon" and keeps only rows whose Gym column matches.
 

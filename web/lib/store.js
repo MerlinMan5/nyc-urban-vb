@@ -1,50 +1,158 @@
-// Private Vercel Blob storage. One file per person (users/<token>.json) so one
-// person's save can never overwrite another's; catalog.json is written by the bot.
-import { put, get, list, del } from '@vercel/blob';
+// Prefs live in this GitHub repo, on an orphan "prefs" branch, one AES-256-GCM
+// encrypted file per person (users/<hash of token>.enc). The repo is public, so
+// nothing readable goes there: the file name is a hash and the body is ciphertext.
+// The bot reads the same files from its own checkout, so it needs no network call.
+//
+// Env: GH_PREFS_TOKEN (fine-grained PAT, Contents read/write on this repo only),
+//      PREFS_KEY (32 random bytes, base64; same value as the repo's PREFS_KEY secret),
+//      GITHUB_REPO (optional, default MerlinMan5/nyc-urban-vb).
 import crypto from 'node:crypto';
 
-const ACCESS = 'private';
+const REPO = process.env.GITHUB_REPO || 'MerlinMan5/nyc-urban-vb';
+const PREFS_BRANCH = 'prefs';
+const MAIN_BRANCH = 'main';
+const AAD = Buffer.from('nyurban-prefs-v1'); // must match bot.py
 
-export async function readJSON(path) {
-  try {
-    const r = await get(path, { access: ACCESS, useCache: false });
-    if (!r || r.statusCode !== 200 || !r.stream) return null;
-    return JSON.parse(await new Response(r.stream).text());
-  } catch (e) {
-    if (/not.?found/i.test(String(e?.name) + String(e?.message))) return null;
-    throw e;
-  }
+// ---------- encryption ----------
+
+function key() {
+  const k = Buffer.from(process.env.PREFS_KEY || '', 'base64');
+  if (k.length !== 32) throw new Error('PREFS_KEY must be 32 bytes, base64');
+  return k;
 }
 
-export async function writeJSON(path, obj) {
-  await put(path, JSON.stringify(obj, null, 2), {
-    access: ACCESS,
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json',
+export function encrypt(obj) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', key(), iv);
+  c.setAAD(AAD);
+  const ct = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final(), c.getAuthTag()]);
+  return JSON.stringify({ v: 1, iv: iv.toString('base64'), ct: ct.toString('base64') }) + '\n';
+}
+
+export function decrypt(text) {
+  const d = JSON.parse(text);
+  if (d.v !== 1) throw new Error('unknown prefs format');
+  const buf = Buffer.from(d.ct, 'base64');
+  const c = crypto.createDecipheriv('aes-256-gcm', key(), Buffer.from(d.iv, 'base64'));
+  c.setAAD(AAD);
+  c.setAuthTag(buf.subarray(-16));
+  return JSON.parse(Buffer.concat([c.update(buf.subarray(0, -16)), c.final()]).toString('utf8'));
+}
+
+// ---------- GitHub contents API ----------
+
+async function gh(path, { method = 'GET', body } = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    method,
+    body: body ? JSON.stringify(body) : undefined,
+    headers: {
+      Authorization: `Bearer ${process.env.GH_PREFS_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'nyurban-prefs',
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
   });
+  return r;
 }
 
-export async function deletePath(path) {
-  const r = await list({ prefix: path, limit: 1 });
-  if (r.blobs[0]) await del(r.blobs[0].url);
+async function ghFail(r, what) {
+  const msg = await r.text().catch(() => '');
+  return new Error(`GitHub ${what}: ${r.status} ${msg.slice(0, 200)}`);
+}
+
+const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
+const unb64 = (s) => Buffer.from(s, 'base64').toString('utf8');
+
+async function getFile(path, ref) {
+  const r = await gh(`/contents/${path}?ref=${ref}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw await ghFail(r, `read ${path}`);
+  const j = await r.json();
+  return { text: unb64(j.content), sha: j.sha };
+}
+
+// First write ever: create "prefs" as an orphan branch (no workflows, no app code).
+async function ensurePrefsBranch() {
+  const ref = await gh(`/git/ref/heads/${PREFS_BRANCH}`);
+  if (ref.ok) return;
+  const readme = 'Encrypted alert preferences, written by the prefs app. Do not edit by hand.\n';
+  const tree = await gh('/git/trees', { method: 'POST', body: { tree: [{ path: 'README.md', mode: '100644', type: 'blob', content: readme }] } });
+  if (!tree.ok) throw await ghFail(tree, 'create tree');
+  const commit = await gh('/git/commits', { method: 'POST', body: { message: 'prefs: init', tree: (await tree.json()).sha, parents: [] } });
+  if (!commit.ok) throw await ghFail(commit, 'create commit');
+  const made = await gh('/git/refs', { method: 'POST', body: { ref: `refs/heads/${PREFS_BRANCH}`, sha: (await commit.json()).sha } });
+  if (!made.ok && made.status !== 422) throw await ghFail(made, 'create branch'); // 422 = someone else just made it
+}
+
+async function putFile(path, text, message) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await getFile(path, PREFS_BRANCH).catch(() => null);
+    const r = await gh(`/contents/${path}`, {
+      method: 'PUT',
+      body: { message, content: b64(text), branch: PREFS_BRANCH, ...(cur ? { sha: cur.sha } : {}) },
+    });
+    if (r.ok) return;
+    if (r.status === 404 || (r.status === 422 && /branch/i.test(await r.clone().text()))) {
+      await ensurePrefsBranch();
+      continue;
+    }
+    if (r.status === 409 || r.status === 422) continue; // sha raced with another save; refetch and retry
+    throw await ghFail(r, `write ${path}`);
+  }
+  throw new Error(`GitHub write ${path}: gave up after retries`);
+}
+
+// ---------- people ----------
+
+const fileFor = (token) => `users/${crypto.createHash('sha256').update(`nyurban:${token}`).digest('hex').slice(0, 24)}.enc`;
+
+export async function readUser(token) {
+  const f = await getFile(fileFor(token), PREFS_BRANCH);
+  if (!f) return null;
+  const u = decrypt(f.text);
+  return u.token === token ? u : null;
+}
+
+export async function writeUser(user, why = 'update') {
+  await putFile(fileFor(user.token), encrypt(user), `prefs: ${why}`);
+}
+
+export async function deleteUser(token) {
+  const path = fileFor(token);
+  const cur = await getFile(path, PREFS_BRANCH);
+  if (!cur) return;
+  const r = await gh(`/contents/${path}`, { method: 'DELETE', body: { message: 'prefs: remove person', sha: cur.sha, branch: PREFS_BRANCH } });
+  if (!r.ok) throw await ghFail(r, `delete ${path}`);
 }
 
 export async function listUsers() {
-  const users = [];
-  let cursor;
-  do {
-    const r = await list({ prefix: 'users/', cursor });
-    for (const b of r.blobs) {
-      const u = await readJSON(b.pathname);
-      if (u) users.push(u);
-    }
-    cursor = r.hasMore ? r.cursor : undefined;
-  } while (cursor);
-  return users;
+  const r = await gh(`/git/trees/${PREFS_BRANCH}?recursive=1`);
+  if (r.status === 404 || r.status === 409) return []; // no branch yet
+  if (!r.ok) throw await ghFail(r, 'list');
+  const files = (await r.json()).tree.filter((t) => t.type === 'blob' && /^users\/[0-9a-f]+\.enc$/.test(t.path));
+  const users = await Promise.all(files.map(async (t) => {
+    const b = await gh(`/git/blobs/${t.sha}`);
+    if (!b.ok) return null;
+    try { return decrypt(unb64((await b.json()).content)); } catch { return null; }
+  }));
+  return users.filter(Boolean);
 }
 
-export const userPath = (token) => `users/${token}.json`;
+// ---------- written by the bot (plain files on main) ----------
+
+export async function readCatalog() {
+  const f = await getFile('catalog.json', MAIN_BRANCH).catch(() => null);
+  try { return f ? JSON.parse(f.text) : { venues: {} }; } catch { return { venues: {} }; }
+}
+
+// Alert counts live in state.json, keyed by a hash of the 6-char id (same as bot.py's throttle_id).
+export const statId = (token) => crypto.createHash('sha256').update(token.slice(0, 6)).digest('hex').slice(0, 12);
+export async function readStats() {
+  const f = await getFile('state.json', MAIN_BRANCH).catch(() => null);
+  try { return (f && JSON.parse(f.text).stats) || {}; } catch { return {}; }
+}
+
 
 export function validToken(t) {
   return typeof t === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(t);

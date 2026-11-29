@@ -1,23 +1,23 @@
 // A person's own preferences, addressed by their private link token (?t=...).
-import { readJSON, writeJSON, userPath, validToken, cleanPrefs, publicUser, pruneSnooze } from '../lib/store.js';
+import { readUser, writeUser, readCatalog, validToken, cleanPrefs, publicUser, pruneSnooze } from '../lib/store.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const t = req.query.t;
   if (!validToken(t)) return res.status(404).json({ error: 'unknown link' });
-  const path = userPath(t);
-  const user = await readJSON(path);
+  const user = await readUser(t);
   if (!user) return res.status(404).json({ error: 'unknown link' });
 
   if (req.method === 'GET') {
-    const catalog = (await readJSON('catalog.json')) || { venues: {} };
+    const catalog = await readCatalog();
     const pruned = pruneSnooze(user.snooze || []);
     const stale = pruned.length !== (user.snooze || []).length;
     if (stale) user.snooze = pruned;
-    if (stale || !user.lastSeen || Date.now() - Date.parse(user.lastSeen) > 10 * 60 * 1000) {
+    // Every write is a commit on the prefs branch, so visit telemetry is batched to 1 per 30 min.
+    if (stale || !user.lastSeen || Date.now() - Date.parse(user.lastSeen) > 30 * 60 * 1000) {
       user.lastSeen = new Date().toISOString();
       user.visits = (user.visits || 0) + 1;
-      try { await writeJSON(path, user); } catch {}
+      try { await writeUser(user, 'visit'); } catch {}
     }
     return res.json({ user: publicUser(user), catalog });
   }
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     const prefs = cleanPrefs(req.body || {});
     const now = new Date().toISOString();
     const updated = { ...user, ...prefs, updated: now, saves: (user.saves || 0) + 1, lastSeen: now };
-    await writeJSON(path, updated);
+    await writeUser(updated, 'save');
     return res.json({ ok: true, user: publicUser(updated) });
   }
   res.setHeader('Allow', 'GET, POST');
