@@ -49,18 +49,5 @@
     "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
   "purchases": {},
-  "throttle": {
-    "11dba74e4265": {
-      "last": "2026-11-22T08:00:51-05:00",
-      "pending": {}
-    },
-    "e2135dc723ca": {
-      "last": "2026-11-20T11:41:23-05:00",
-      "pending": {}
-    },
-    "f657e94a7eaf": {
-      "last": "2026-11-22T21:35:44-05:00",
-      "pending": {}
-    }
-  }
+  "throttle": {}
 }
