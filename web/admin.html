@@ -44,7 +44,8 @@
   </div>
   <div id="overview"></div>
   <div id="list"></div>
-  <p style="margin-top:16px"><button id="signout" hidden>Sign out</button></p>
+  <p style="margin-top:16px"><button id="migrate" hidden>Restore people from old storage</button> <button id="signout" hidden>Sign out</button></p>
+  <p class="muted" id="migratemsg"></p>
 </main>
 <script>
 const store = { get: () => { try { return localStorage.getItem('nyu_admin'); } catch { return null; } },
@@ -90,6 +91,18 @@ const meta = (u) => [
 ].filter(Boolean).join(' · ');
 const summary = (u) => u.paused ? 'Paused' : ((u.levels || []).length ? `${u.levels.join(', ')} · ` : '') + (u.rules.length ? u.rules.map((r) => r.venue + (r.levels.length ? ` (${r.levels.join(', ')})` : '')).join(' · ') : 'No venues picked yet') + (u.snooze.length ? ` · skipping ${u.snooze.join(', ')}` : '') + (u.maxFreq ? ` · max 1 push / ${u.maxFreq}m` : '') + (u.quiet && u.quiet.on ? ` · quiet ${u.quiet.start}–${u.quiet.end}h` : ' · no quiet hours');
 
+document.getElementById('migrate').onclick = async () => {
+  const b = document.getElementById('migrate'), m = document.getElementById('migratemsg');
+  b.disabled = true; m.textContent = 'Restoring…';
+  try {
+    const r = await fetch(`/api/admin?k=${encodeURIComponent(k)}&action=migrate`);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) m.textContent = `Failed (${r.status}). The old storage may still be locked; try again in a few minutes.`;
+    else m.textContent = `Restored: ${j.migrated.join(', ') || 'none'}. Already here: ${j.skipped.length}. Failed: ${j.failed.length}${j.failed.length ? ' (' + esc(j.failed[0].error) + ')' : ''}.`;
+    load();
+  } catch (e) { m.textContent = 'Failed: ' + e.message; }
+  b.disabled = false;
+};
 async function load() {
   if (!k) return showLogin();
   document.getElementById('list').innerHTML = '<p class="muted">Loading…</p>';
@@ -99,6 +112,7 @@ async function load() {
   document.getElementById('login').hidden = true; document.getElementById('addcard').hidden = false; document.getElementById('signout').hidden = false;
   document.getElementById('pw').value = '';
   const { users } = await r.json();
+  document.getElementById('migrate').hidden = false;
   document.getElementById('overview').innerHTML = users.length ? overview(users) : '';
   document.getElementById('list').innerHTML = users.length ? users.map((u) => `
     <div class="card">
