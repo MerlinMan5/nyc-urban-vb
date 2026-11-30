@@ -37,6 +37,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET' && req.query.action === 'create') return create(req.query); // plain-link variant
+  if (req.method === 'GET' && req.query.action === 'migrate') return res.json(await migrateFromBlob());
   if (req.method === 'GET') {
     stats = await readStats();
     const users = await listUsers();
@@ -58,4 +59,31 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'unknown action' });
   }
   return res.status(405).end();
+}
+
+// One-time copy of everyone from the old Vercel Blob store (users/<token>.json) into the
+// encrypted prefs branch. Keeps token, topic and all prefs. People already on the new
+// store are skipped, so running it twice is harmless. Safe to delete once done.
+async function migrateFromBlob() {
+  const { list, get } = await import('@vercel/blob');
+  const out = { migrated: [], skipped: [], failed: [] };
+  let cursor;
+  do {
+    const page = await list({ prefix: 'users/', cursor });
+    for (const b of page.blobs) {
+      try {
+        const r = await get(b.pathname, { access: 'private', useCache: false });
+        if (!r || r.statusCode !== 200 || !r.stream) throw new Error(`read ${r?.statusCode}`);
+        const u = JSON.parse(await new Response(r.stream).text());
+        if (!validToken(u.token)) throw new Error('no token');
+        if (await readUser(u.token)) { out.skipped.push(u.name); continue; }
+        await writeUser(u, `migrate ${u.name} from blob`);
+        out.migrated.push(u.name);
+      } catch (e) {
+        out.failed.push({ file: b.pathname.slice(0, 12) + '…', error: String(e?.message || e).slice(0, 120) });
+      }
+    }
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return out;
 }
