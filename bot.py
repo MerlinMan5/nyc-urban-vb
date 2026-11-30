@@ -16,13 +16,14 @@ Never prints personal info, so public Actions logs are safe.
 Alerts go only to each person's own ntfy topic. Preferences come from the encrypted
 files the prefs app commits to this repo's "prefs" branch (checked out at NYU_PREFS_DIR),
 so reading them costs no network call. There is no shared/fallback topic: if prefs
-can't be read, that run sends nothing, and after 3 such runs in a row NYU_ADMIN_TOPIC
-gets one heads-up.
+can't be read, that run sends nothing. Problems are recorded in state.json, never pushed:
+"prefs_fail" counts runs in a row that couldn't read prefs, and "health" holds the
+prefs app's daily end-to-end check (GitHub read/write + key).
 
 Env:
   NYU_PREFS_DIR      checkout of the prefs branch (users/*.enc)
   PREFS_KEY          base64 AES-256 key shared with the prefs app
-  NYU_ADMIN_TOPIC    ntfy topic for "the bot can't read prefs" warnings (optional)
+  NYU_HEALTH_URL     prefs app health endpoint (default: production /api/health)
   NYU_TARGETS        "any" (default) | "today" | "11/20 12/04"
   NYU_LGA_URL        LaGuardia page (default below)
   NYU_BEACON_URL     Beacon page; Beacon is skipped until this is set
@@ -41,6 +42,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -233,7 +235,7 @@ def scan_all(page: Page, url: str) -> dict:
 # ---------- per-person preferences (Vercel app) ----------
 
 PREFS_AAD = b"nyurban-prefs-v1"  # must match web/lib/store.js
-PREFS_FAIL_ALERT_AFTER = 3
+HEALTH_URL_DEFAULT = "https://nyc-urban-vb-web-sage.vercel.app/api/health"
 
 
 def decrypt_prefs(text: str, key_b64: str) -> dict:
@@ -286,15 +288,39 @@ def load_users() -> tuple[list[dict], str]:
 
 
 def watch_prefs_health(state: dict, source: str) -> None:
-    """Fail loudly: one push to the admin after N straight runs that couldn't read prefs."""
+    """Count runs in a row that couldn't read prefs (recorded only; no push)."""
     if source in ("prefs", "partial", "file"):
         state.pop("prefs_fail", None)
         return
-    n = int(state.get("prefs_fail", 0)) + 1
-    state["prefs_fail"] = n
-    if n == PREFS_FAIL_ALERT_AFTER:
-        notify(f"Volleyball bot can't read anyone's prefs ({n} runs in a row), so nobody is getting alerts. Check the Actions log.",
-               env("NYU_ADMIN_TOPIC"), who="admin")
+    state["prefs_fail"] = int(state.get("prefs_fail", 0)) + 1
+    state["prefs_fail_since"] = state.get("prefs_fail_since") or now().isoformat(timespec="seconds")
+
+
+def daily_health_check(state: dict) -> None:
+    """Once a day, hit the prefs app's end-to-end check and record the result."""
+    h = state.get("health") or {}
+    today = now().date().isoformat()
+    if h.get("checked", "")[:10] == today and h.get("ok"):
+        return
+    url = env("NYU_HEALTH_URL") or HEALTH_URL_DEFAULT
+    rec = {"checked": now().isoformat(timespec="seconds"), "ok": False}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "nyurban-bot"}), timeout=20) as r:
+            body = json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read() or b"{}")
+        except Exception:
+            body = {"error": f"HTTP {e.code}"}
+    except Exception as e:
+        body = {"error": type(e).__name__}
+    rec.update({k: body[k] for k in ("ok", "read", "write", "error") if k in body})
+    if rec["ok"]:
+        rec["last_ok"] = rec["checked"]
+    elif h.get("last_ok"):
+        rec["last_ok"] = h["last_ok"]
+    state["health"] = rec
+    log(f"health: {json.dumps(rec)}")
 
 
 def norm_date(d: str) -> str:
@@ -857,6 +883,8 @@ def alert(page: Page, url: str) -> int:
     users, source = load_users()
     log(f"people: {len(users)} ({source}); active: {sum(1 for u in users if not u.get('paused'))}")
     watch_prefs_health(state, source)
+    if source != "file":
+        daily_health_check(state)
 
     scans = scan_all(page, url)
     new_seen: dict = {}

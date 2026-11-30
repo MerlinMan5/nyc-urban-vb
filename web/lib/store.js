@@ -139,6 +139,30 @@ export async function listUsers() {
   return users.filter(Boolean);
 }
 
+// ---------- health check (real read + write against GitHub) ----------
+
+// Writes health.json on the prefs branch at most once an hour, so this can be hit
+// unauthenticated without spamming commits. Returns what actually worked.
+export async function checkHealth() {
+  const out = { ok: false, read: false, write: false, wrote: false, at: new Date().toISOString() };
+  try {
+    const cur = await getFile('health.json', PREFS_BRANCH);
+    out.read = true;
+    const last = cur ? JSON.parse(cur.text).at : null;
+    if (last && Date.now() - Date.parse(last) < 60 * 60 * 1000) {
+      out.write = true; out.last = last;
+    } else {
+      await putFile('health.json', JSON.stringify({ at: out.at }) + '\n', 'prefs: health check');
+      out.write = true; out.wrote = true;
+    }
+    key(); // PREFS_KEY present and well-formed
+    out.ok = true;
+  } catch (e) {
+    out.error = String(e?.message || e).slice(0, 200);
+  }
+  return out;
+}
+
 // ---------- written by the bot (plain files on main) ----------
 
 export async function readCatalog() {

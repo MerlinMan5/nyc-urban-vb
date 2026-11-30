@@ -30,10 +30,11 @@ Every status change is appended to `sightings.csv` (venue, session, court, statu
    | Where | Name | Value |
    |---|---|---|
    | Repo secret | `PREFS_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`) |
-   | Repo secret | `NYU_ADMIN_TOPIC` | your ntfy topic; warned once if the bot can't read prefs 3 runs in a row |
    | Vercel env | `PREFS_KEY` | same value as the secret |
    | Vercel env | `GH_PREFS_TOKEN` | fine-grained PAT, this repo only, Contents: read & write |
    | Vercel env | `ADMIN_TOKEN` | admin page password |
+
+   Health is recorded in `state.json`, never pushed: `prefs_fail` (runs in a row that couldn't read prefs) and `health` (daily end-to-end check of the prefs app via `/api/health`: GitHub read, GitHub write, key).
 
    Restore someone with their old link and ntfy topic: `/api/admin?k=ADMIN&action=create&name=NAME&token=OLD_TOKEN&topic=OLD_TOPIC`.
 

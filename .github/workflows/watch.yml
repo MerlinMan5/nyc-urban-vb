@@ -78,7 +78,6 @@ jobs:
         env:
           NYU_PREFS_DIR: .prefs
           PREFS_KEY: ${{ secrets.PREFS_KEY }}
-          NYU_ADMIN_TOPIC: ${{ secrets.NYU_ADMIN_TOPIC }}
           NYU_PROBE_CHECKOUT: ${{ inputs.probe_checkout && '1' || '0' }}
           NYU_MODE: ${{ github.ref_name == 'probe' && 'probe' || inputs.mode || vars.NYU_MODE || 'alert' }}
           NYU_PROBE_VENUE: ${{ inputs.probe_venue || 'Brandeis' }}
