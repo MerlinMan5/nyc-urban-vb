@@ -1,7 +1,7 @@
 {
   "catalog_digest": "{\"Beacon\": {\"dates\": [\"12/04\", \"12/11\", \"12/18\"], \"label\": \"Beacon \\u00b7 Fri\", \"levels\": [\"Advanced\", \"Advanced Intermediate\"]}, \"BrandeisFri\": {\"dates\": [\"12/04\", \"12/11\", \"12/18\"], \"label\": \"Brandeis \\u00b7 Fri\", \"levels\": [\"Beg & Adv Beg\", \"Beginner/Small Ct.\", \"Intermediate\"]}, \"BrandeisSun\": {\"dates\": [\"12/06\", \"12/13\", \"12/20\"], \"label\": \"Brandeis \\u00b7 Sun\", \"levels\": [\"Beginner\", \"Intermediate\"]}, \"Clinics\": {\"dates\": [], \"label\": \"Sunday Clinics\", \"levels\": []}, \"LGA\": {\"dates\": [\"12/04\", \"12/11\", \"12/18\"], \"label\": \"LaGuardia \\u00b7 Fri\", \"levels\": [\"Intermediate\"]}, \"W50\": {\"dates\": [], \"label\": \"W50th Street Campus \\u00b7 Fri\", \"levels\": []}}",
   "health": {
-    "checked": "2026-12-02T13:20:43-05:00",
+    "checked": "2026-12-02T13:25:35-05:00",
     "error": "HTTP 402",
     "last_ok": "2026-12-01T00:00:43-05:00",
     "ok": false
@@ -20,7 +20,7 @@
     "BrandeisFri 12/11 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/11 8:15pm Intermediate C2": "sold_out",
-    "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "open:1",
+    "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "open:2",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
     "BrandeisSun 12/06 12pm Intermediate C1": "sold_out",
@@ -51,9 +51,9 @@
   "purchases": {},
   "stats": {
     "11dba74e4265": {
-      "last": "2026-12-02T12:50:49-05:00",
-      "openings": 3,
-      "pushes": 2
+      "last": "2026-12-02T13:25:50-05:00",
+      "openings": 4,
+      "pushes": 3
     },
     "e2135dc723ca": {
       "last": "2026-12-02T12:50:49-05:00",
@@ -61,14 +61,14 @@
       "pushes": 2
     },
     "f657e94a7eaf": {
-      "last": "2026-12-02T12:50:49-05:00",
-      "openings": 8,
-      "pushes": 5
+      "last": "2026-12-02T13:25:50-05:00",
+      "openings": 9,
+      "pushes": 6
     }
   },
   "throttle": {
     "11dba74e4265": {
-      "last": "2026-12-02T12:50:49-05:00",
+      "last": "2026-12-02T13:25:50-05:00",
       "pending": {}
     },
     "e2135dc723ca": {
@@ -76,7 +76,7 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-02T12:50:49-05:00",
+      "last": "2026-12-02T13:25:50-05:00",
       "pending": {}
     }
   }
