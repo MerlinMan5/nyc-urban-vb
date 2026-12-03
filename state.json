@@ -12,7 +12,7 @@
     "Beacon 12/04 7:30pm Advanced C?": "sold_out",
     "Beacon 12/04 7:30pm Advanced Intermediate C?": "sold_out",
     "Beacon 12/11 7:30pm Advanced C?": "sold_out",
-    "Beacon 12/11 7:30pm Advanced Intermediate C?": "sold_out",
+    "Beacon 12/11 7:30pm Advanced Intermediate C?": "open:1",
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
     "BrandeisFri 12/04 8:15pm Beg & Adv Beg C1": "sold_out",
@@ -45,7 +45,7 @@
     "LGA 12/04 7pm Intermediate C1": "sold_out",
     "LGA 12/04 7pm Intermediate C2": "sold_out",
     "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "sold_out",
+    "LGA 12/11 7pm Intermediate C2": "open:1",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
     "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
@@ -57,14 +57,14 @@
       "pushes": 6
     },
     "e2135dc723ca": {
-      "last": "2026-12-03T14:25:44-05:00",
-      "openings": 7,
-      "pushes": 6
+      "last": "2026-12-03T16:22:31-05:00",
+      "openings": 8,
+      "pushes": 7
     },
     "f657e94a7eaf": {
-      "last": "2026-12-03T14:30:59-05:00",
-      "openings": 18,
-      "pushes": 14
+      "last": "2026-12-03T16:22:31-05:00",
+      "openings": 20,
+      "pushes": 15
     }
   },
   "throttle": {
@@ -73,11 +73,11 @@
       "pending": {}
     },
     "e2135dc723ca": {
-      "last": "2026-12-03T14:25:44-05:00",
+      "last": "2026-12-03T16:22:31-05:00",
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-03T14:30:58-05:00",
+      "last": "2026-12-03T16:22:31-05:00",
       "pending": {}
     }
   }
