@@ -10,7 +10,7 @@
   "key_version": 3,
   "last_seen": {
     "Beacon 12/04 7:30pm Advanced C?": "sold_out",
-    "Beacon 12/04 7:30pm Advanced Intermediate C?": "sold_out",
+    "Beacon 12/04 7:30pm Advanced Intermediate C?": "open:1",
     "Beacon 12/11 7:30pm Advanced C?": "sold_out",
     "Beacon 12/11 7:30pm Advanced Intermediate C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
@@ -62,9 +62,9 @@
       "pushes": 3
     },
     "f657e94a7eaf": {
-      "last": "2026-12-03T11:16:01-05:00",
-      "openings": 12,
-      "pushes": 9
+      "last": "2026-12-03T11:20:48-05:00",
+      "openings": 13,
+      "pushes": 10
     }
   },
   "throttle": {
@@ -77,7 +77,7 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-03T11:16:01-05:00",
+      "last": "2026-12-03T11:20:48-05:00",
       "pending": {}
     }
   }
