@@ -51,7 +51,7 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import Page, TimeoutError as PWTimeout, sync_playwright
 
 ET = ZoneInfo("America/New_York")
-DEFAULT_LGA_URL = "https://www.nyurban.com/open-play-volleyball-no/?id=6&gametypeid=1&filter_id=1"
+DEFAULT_LGA_URL = "https://www.nyurban.com/open-play-volleyball-no/?id=35&gametypeid=1&filter_id=1"
 ROOT = Path(os.environ.get("NYU_DATA_DIR") or Path(__file__).parent)
 STATE_FILE = ROOT / "state.json"
 SIGHTINGS_FILE = ROOT / "sightings.csv"
@@ -171,14 +171,29 @@ def _settle(page: Page) -> None:
 
 VENUES = [
     # key, label shown to people, exact tab text, optional row filters that confirm the tab really switched
-    {"key": "LGA", "label": "LaGuardia · Fri", "tab": "Laguardia / Fri.", "gym_rx": r"la\s*guardia"},
-    {"key": "W50", "label": "W50th Street Campus · Fri", "tab": "W50th Street Campus / Fri."},
-    {"key": "Beacon", "label": "Beacon · Fri", "tab": "Beacon / Fri.", "gym_rx": r"beacon"},
-    {"key": "BrandeisFri", "label": "Brandeis · Fri", "tab": "Brandeis / Fri.", "day_rx": r"\bFri\b"},
-    {"key": "BrandeisSun", "label": "Brandeis · Sun", "tab": "Brandeis / Sunday", "day_rx": r"\bSun\b"},
-    {"key": "Clinics", "label": "Sunday Clinics", "tab": "Clinics"},
+    # loc = the site's location id (3rd SwitchMenu arg). The mobile page opens the tab named by ?id=<loc>.
+    {"key": "LGA", "label": "LaGuardia · Fri", "tab": "Laguardia / Fri.", "gym_rx": r"la\s*guardia", "loc": 35},
+    {"key": "W50", "label": "W50th Street Campus · Fri", "tab": "W50th Street Campus / Fri.", "loc": 43},
+    {"key": "Beacon", "label": "Beacon · Fri", "tab": "Beacon / Fri.", "gym_rx": r"beacon", "loc": 34},
+    {"key": "BrandeisFri", "label": "Brandeis · Fri", "tab": "Brandeis / Fri.", "day_rx": r"\bFri\b", "loc": 6},
+    {"key": "BrandeisSun", "label": "Brandeis · Sun", "tab": "Brandeis / Sunday", "day_rx": r"\bSun\b", "loc": 18},
+    {"key": "Clinics", "label": "Sunday Clinics", "tab": "Clinics", "loc": 32},
 ]
 VENUE_LABEL = {v["key"]: v["label"] for v in VENUES}
+VENUE_ORDER = [v["key"] for v in VENUES]
+
+
+def venue_url(base: str, venue: str) -> str:
+    """Signup URL that opens straight on `venue`'s tab (mobile honors ?id=<loc>)."""
+    loc = next((v.get("loc") for v in VENUES if v["key"] == venue), None)
+    if not loc:
+        return base
+    return re.sub(r"([?&]id=)\d+", rf"\g<1>{loc}", base) if re.search(r"[?&]id=\d+", base) \
+        else base + ("&" if "?" in base else "?") + f"id={loc}"
+
+
+def line_venue(row_key_: str) -> str:
+    return row_key_.split(" ", 1)[0]
 
 
 def select_tab_exact(page: Page, text: str) -> bool:
@@ -991,7 +1006,11 @@ def flush(state: dict, users: list[dict], per_user: dict, seen: dict, rows_now: 
         quiet = in_quiet(u, t_now)
         due = not quiet and (not freq or last is None or (t_now - last).total_seconds() >= (freq - FREQ_SLACK_MIN) * 60)
         if keep and due:
-            notify("\n".join(keep.values()), u["topic"], who=u["id"], click=click)
+            # highest-priority venue first; the tap opens that venue's tab
+            order = sorted(keep, key=lambda k: VENUE_ORDER.index(line_venue(k)) if line_venue(k) in VENUE_ORDER else 99)
+            keep = {k: keep[k] for k in order}
+            tap = venue_url(click, line_venue(order[0])) if click else ""
+            notify("\n".join(keep.values()), u["topic"], who=u["id"], click=tap)
             sent[u["id"]] = len(keep)
             t = {"last": t_now.isoformat(timespec="seconds"), "pending": {}}
         else:
