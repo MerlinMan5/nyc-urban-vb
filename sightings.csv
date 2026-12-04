@@ -446,3 +446,5 @@ seen_at,venue,session,court,status,action
 2026-12-04 14:25 ET,Beacon,12/11,Advanced Intermediate C?,sold_out,changed
 2026-12-04 14:25 ET,BrandeisSun,12/06,Intermediate C1,open:1,changed
 2026-12-04 14:30 ET,LGA,12/04,Intermediate C1,open:4,changed
+2026-12-04 14:35 ET,BrandeisSun,12/06,Intermediate C1,sold_out,changed
+2026-12-04 14:35 ET,BrandeisSun,12/06,Intermediate C2,open:2,changed
