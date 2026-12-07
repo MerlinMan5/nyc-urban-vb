@@ -32,9 +32,9 @@
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:5",
     "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "open:1",
+    "LGA 12/11 7pm Intermediate C2": "sold_out",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
-    "LGA 12/18 7pm Intermediate C2": "open:1"
+    "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
   "purchases": {},
   "stats": {
