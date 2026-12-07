@@ -32,9 +32,9 @@
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:5",
     "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "sold_out",
+    "LGA 12/11 7pm Intermediate C2": "open:1",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
-    "LGA 12/18 7pm Intermediate C2": "sold_out"
+    "LGA 12/18 7pm Intermediate C2": "open:1"
   },
   "purchases": {},
   "stats": {
@@ -44,14 +44,14 @@
       "pushes": 6
     },
     "e2135dc723ca": {
-      "last": "2026-12-04T13:41:14-05:00",
-      "openings": 21,
-      "pushes": 17
+      "last": "2026-12-07T15:20:57-05:00",
+      "openings": 23,
+      "pushes": 18
     },
     "f657e94a7eaf": {
-      "last": "2026-12-07T14:50:47-05:00",
-      "openings": 59,
-      "pushes": 40
+      "last": "2026-12-07T15:20:57-05:00",
+      "openings": 61,
+      "pushes": 41
     }
   },
   "throttle": {
@@ -60,11 +60,11 @@
       "pending": {}
     },
     "e2135dc723ca": {
-      "last": "2026-12-04T13:41:14-05:00",
+      "last": "2026-12-07T15:20:56-05:00",
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-07T14:50:47-05:00",
+      "last": "2026-12-07T15:20:56-05:00",
       "pending": {}
     }
   }
