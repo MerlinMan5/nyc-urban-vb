@@ -10,7 +10,7 @@
   "key_version": 3,
   "last_seen": {
     "Beacon 12/11 7:30pm Advanced C?": "sold_out",
-    "Beacon 12/11 7:30pm Advanced Intermediate C?": "sold_out",
+    "Beacon 12/11 7:30pm Advanced Intermediate C?": "open:2",
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
     "BrandeisFri 12/11 8:15pm Beg & Adv Beg C1": "sold_out",
@@ -32,7 +32,7 @@
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:1",
     "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "sold_out",
+    "LGA 12/11 7pm Intermediate C2": "open:1",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
     "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
@@ -44,14 +44,14 @@
       "pushes": 6
     },
     "e2135dc723ca": {
-      "last": "2026-12-09T15:15:47-05:00",
-      "openings": 31,
-      "pushes": 23
+      "last": "2026-12-10T15:50:54-05:00",
+      "openings": 32,
+      "pushes": 24
     },
     "f657e94a7eaf": {
-      "last": "2026-12-10T13:30:54-05:00",
-      "openings": 80,
-      "pushes": 56
+      "last": "2026-12-10T15:50:54-05:00",
+      "openings": 82,
+      "pushes": 57
     }
   },
   "throttle": {
@@ -60,11 +60,11 @@
       "pending": {}
     },
     "e2135dc723ca": {
-      "last": "2026-12-09T15:15:46-05:00",
+      "last": "2026-12-10T15:50:53-05:00",
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-10T13:30:54-05:00",
+      "last": "2026-12-10T15:50:53-05:00",
       "pending": {}
     }
   }
