@@ -15,12 +15,12 @@
     "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
     "BrandeisFri 12/11 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "open:6+",
-    "BrandeisFri 12/11 8:15pm Intermediate C2": "open:1",
+    "BrandeisFri 12/11 8:15pm Intermediate C2": "open:2",
     "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
     "BrandeisSun 12/13 12pm Intermediate C1": "sold_out",
-    "BrandeisSun 12/13 12pm Intermediate C2": "sold_out",
+    "BrandeisSun 12/13 12pm Intermediate C2": "open:1",
     "BrandeisSun 12/13 4pm Intermediate C1": "sold_out",
     "BrandeisSun 12/13 4pm Intermediate C2": "sold_out",
     "BrandeisSun 12/13 9am Beginner C1": "sold_out",
@@ -49,9 +49,9 @@
       "pushes": 35
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T13:11:01-05:00",
-      "openings": 107,
-      "pushes": 75
+      "last": "2026-12-11T13:20:51-05:00",
+      "openings": 109,
+      "pushes": 76
     }
   },
   "throttle": {
@@ -64,7 +64,7 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T13:11:01-05:00",
+      "last": "2026-12-11T13:20:51-05:00",
       "pending": {}
     }
   }
