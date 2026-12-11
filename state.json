@@ -49,9 +49,9 @@
       "pushes": 25
     },
     "f657e94a7eaf": {
-      "last": "2026-12-10T16:31:15-05:00",
-      "openings": 85,
-      "pushes": 60
+      "last": "2026-12-11T08:04:35-05:00",
+      "openings": 88,
+      "pushes": 61
     }
   },
   "throttle": {
@@ -64,12 +64,8 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-10T16:31:15-05:00",
-      "pending": {
-        "Beacon 12/11 7:30pm Advanced Intermediate C?": "Beacon \u00b7 Fri 12/11 7:30pm Advanced Intermediate: 1 open",
-        "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "Brandeis \u00b7 Fri 12/11 8:15pm Beginner/Small Ct.: 6+ open",
-        "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "Brandeis \u00b7 Fri 12/18 8:15pm Beginner/Small Ct.: 6+ open"
-      }
+      "last": "2026-12-11T08:04:35-05:00",
+      "pending": {}
     }
   }
 }
