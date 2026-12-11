@@ -19,7 +19,7 @@
     "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
-    "BrandeisSun 12/13 12pm Intermediate C1": "open:1",
+    "BrandeisSun 12/13 12pm Intermediate C1": "sold_out",
     "BrandeisSun 12/13 12pm Intermediate C2": "sold_out",
     "BrandeisSun 12/13 4pm Intermediate C1": "sold_out",
     "BrandeisSun 12/13 4pm Intermediate C2": "sold_out",
@@ -31,8 +31,8 @@
     "BrandeisSun 12/20 4pm Intermediate C2": "sold_out",
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:1",
-    "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "open:1",
+    "LGA 12/11 7pm Intermediate C1": "open:1",
+    "LGA 12/11 7pm Intermediate C2": "open:2",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
     "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
@@ -44,14 +44,14 @@
       "pushes": 6
     },
     "e2135dc723ca": {
-      "last": "2026-12-11T12:30:59-05:00",
-      "openings": 42,
-      "pushes": 33
+      "last": "2026-12-11T12:35:56-05:00",
+      "openings": 44,
+      "pushes": 34
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T12:30:59-05:00",
-      "openings": 99,
-      "pushes": 71
+      "last": "2026-12-11T12:35:56-05:00",
+      "openings": 101,
+      "pushes": 72
     }
   },
   "throttle": {
@@ -60,11 +60,11 @@
       "pending": {}
     },
     "e2135dc723ca": {
-      "last": "2026-12-11T12:30:58-05:00",
+      "last": "2026-12-11T12:35:55-05:00",
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T12:30:58-05:00",
+      "last": "2026-12-11T12:35:55-05:00",
       "pending": {}
     }
   }
