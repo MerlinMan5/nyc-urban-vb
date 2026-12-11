@@ -31,7 +31,7 @@
     "BrandeisSun 12/20 4pm Intermediate C2": "sold_out",
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:1",
-    "LGA 12/11 7pm Intermediate C1": "sold_out",
+    "LGA 12/11 7pm Intermediate C1": "open:1",
     "LGA 12/11 7pm Intermediate C2": "open:1",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
     "LGA 12/18 7pm Intermediate C2": "sold_out"
@@ -49,9 +49,9 @@
       "pushes": 35
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T16:06:06-05:00",
-      "openings": 117,
-      "pushes": 81
+      "last": "2026-12-11T17:01:02-05:00",
+      "openings": 118,
+      "pushes": 82
     }
   },
   "throttle": {
@@ -64,7 +64,7 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T16:06:06-05:00",
+      "last": "2026-12-11T17:01:01-05:00",
       "pending": {}
     }
   }
