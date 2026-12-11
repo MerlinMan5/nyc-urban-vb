@@ -13,12 +13,11 @@
     "Beacon 12/11 7:30pm Advanced Intermediate C?": "open:1",
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
-    "BrandeisFri 12/11 8:15pm Beg & Adv Beg C1": "sold_out",
-    "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "open:6+",
-    "BrandeisFri 12/11 8:15pm Intermediate C2": "sold_out",
+    "BrandeisFri 12/11 7pm Intermediate C1": "sold_out",
+    "BrandeisFri 12/11 7pm Intermediate C2": "sold_out",
     "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
-    "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
+    "BrandeisFri 12/18 8:15pm Intermediate C1": "sold_out",
     "BrandeisSun 12/13 12pm Intermediate C1": "sold_out",
     "BrandeisSun 12/13 12pm Intermediate C2": "sold_out",
     "BrandeisSun 12/13 4pm Intermediate C1": "sold_out",
@@ -67,7 +66,6 @@
       "last": "2026-12-10T16:31:15-05:00",
       "pending": {
         "Beacon 12/11 7:30pm Advanced Intermediate C?": "Beacon \u00b7 Fri 12/11 7:30pm Advanced Intermediate: 1 open",
-        "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "Brandeis \u00b7 Fri 12/11 8:15pm Beginner/Small Ct.: 6+ open",
         "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "Brandeis \u00b7 Fri 12/18 8:15pm Beginner/Small Ct.: 6+ open"
       }
     }
