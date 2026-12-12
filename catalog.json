@@ -1,9 +1,8 @@
 {
-  "updated": "2026-12-07T00:00:59-05:00",
+  "updated": "2026-12-12T00:01:15-05:00",
   "venues": {
     "Beacon": {
       "dates": [
-        "12/11",
         "12/18"
       ],
       "label": "Beacon \u00b7 Fri",
@@ -14,7 +13,6 @@
     },
     "BrandeisFri": {
       "dates": [
-        "12/11",
         "12/18"
       ],
       "label": "Brandeis \u00b7 Fri",
@@ -42,7 +40,6 @@
     },
     "LGA": {
       "dates": [
-        "12/11",
         "12/18"
       ],
       "label": "LaGuardia \u00b7 Fri",

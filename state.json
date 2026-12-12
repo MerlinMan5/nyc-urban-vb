@@ -1,21 +1,16 @@
 {
-  "catalog_digest": "{\"Beacon\": {\"dates\": [\"12/11\", \"12/18\"], \"label\": \"Beacon \\u00b7 Fri\", \"levels\": [\"Advanced\", \"Advanced Intermediate\"]}, \"BrandeisFri\": {\"dates\": [\"12/11\", \"12/18\"], \"label\": \"Brandeis \\u00b7 Fri\", \"levels\": [\"Beg & Adv Beg\", \"Beginner/Small Ct.\", \"Intermediate\"]}, \"BrandeisSun\": {\"dates\": [\"12/13\", \"12/20\"], \"label\": \"Brandeis \\u00b7 Sun\", \"levels\": [\"Beginner\", \"Intermediate\"]}, \"Clinics\": {\"dates\": [], \"label\": \"Sunday Clinics\", \"levels\": []}, \"LGA\": {\"dates\": [\"12/11\", \"12/18\"], \"label\": \"LaGuardia \\u00b7 Fri\", \"levels\": [\"Intermediate\"]}, \"W50\": {\"dates\": [], \"label\": \"W50th Street Campus \\u00b7 Fri\", \"levels\": []}}",
+  "catalog_digest": "{\"Beacon\": {\"dates\": [\"12/18\"], \"label\": \"Beacon \\u00b7 Fri\", \"levels\": [\"Advanced\", \"Advanced Intermediate\"]}, \"BrandeisFri\": {\"dates\": [\"12/18\"], \"label\": \"Brandeis \\u00b7 Fri\", \"levels\": [\"Beg & Adv Beg\", \"Beginner/Small Ct.\", \"Intermediate\"]}, \"BrandeisSun\": {\"dates\": [\"12/13\", \"12/20\"], \"label\": \"Brandeis \\u00b7 Sun\", \"levels\": [\"Beginner\", \"Intermediate\"]}, \"Clinics\": {\"dates\": [], \"label\": \"Sunday Clinics\", \"levels\": []}, \"LGA\": {\"dates\": [\"12/18\"], \"label\": \"LaGuardia \\u00b7 Fri\", \"levels\": [\"Intermediate\"]}, \"W50\": {\"dates\": [], \"label\": \"W50th Street Campus \\u00b7 Fri\", \"levels\": []}}",
   "health": {
-    "checked": "2026-12-11T00:00:39-05:00",
-    "last_ok": "2026-12-11T00:00:39-05:00",
+    "checked": "2026-12-12T00:00:55-05:00",
+    "last_ok": "2026-12-12T00:00:55-05:00",
     "ok": true,
     "read": true,
     "write": true
   },
   "key_version": 3,
   "last_seen": {
-    "Beacon 12/11 7:30pm Advanced C?": "sold_out",
-    "Beacon 12/11 7:30pm Advanced Intermediate C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
     "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
-    "BrandeisFri 12/11 8:15pm Beg & Adv Beg C1": "sold_out",
-    "BrandeisFri 12/11 8:15pm Beginner/Small Ct. C?": "open:6+",
-    "BrandeisFri 12/11 8:15pm Intermediate C2": "sold_out",
     "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
@@ -31,8 +26,6 @@
     "BrandeisSun 12/20 4pm Intermediate C2": "sold_out",
     "BrandeisSun 12/20 9am Beginner C1": "open:6+",
     "BrandeisSun 12/20 9am Beginner C2": "open:1",
-    "LGA 12/11 7pm Intermediate C1": "sold_out",
-    "LGA 12/11 7pm Intermediate C2": "sold_out",
     "LGA 12/18 7pm Intermediate C1": "sold_out",
     "LGA 12/18 7pm Intermediate C2": "sold_out"
   },
