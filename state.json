@@ -42,9 +42,9 @@
       "pushes": 35
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T17:01:02-05:00",
-      "openings": 118,
-      "pushes": 82
+      "last": "2026-12-12T08:00:53-05:00",
+      "openings": 119,
+      "pushes": 83
     }
   },
   "throttle": {
@@ -57,10 +57,8 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-11T17:01:01-05:00",
-      "pending": {
-        "BrandeisSun 12/20 9am Beginner C2": "Brandeis \u00b7 Sun 12/20 9am Beginner \u00b7 Court 2: 1 open"
-      }
+      "last": "2026-12-12T08:00:53-05:00",
+      "pending": {}
     }
   }
 }
