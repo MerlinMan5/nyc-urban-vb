@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T00:01:15-05:00",
+  "updated": "2026-12-14T00:01:15-05:00",
   "venues": {
     "Beacon": {
       "dates": [
@@ -24,7 +24,6 @@
     },
     "BrandeisSun": {
       "dates": [
-        "12/13",
         "12/20"
       ],
       "label": "Brandeis \u00b7 Sun",
