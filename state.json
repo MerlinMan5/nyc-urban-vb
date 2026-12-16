@@ -10,7 +10,7 @@
   "key_version": 3,
   "last_seen": {
     "Beacon 12/18 7:30pm Advanced C?": "sold_out",
-    "Beacon 12/18 7:30pm Advanced Intermediate C?": "sold_out",
+    "Beacon 12/18 7:30pm Advanced Intermediate C?": "open:1",
     "BrandeisFri 12/18 8:15pm Beg & Adv Beg C1": "sold_out",
     "BrandeisFri 12/18 8:15pm Beginner/Small Ct. C?": "open:6+",
     "BrandeisFri 12/18 8:15pm Intermediate C2": "sold_out",
@@ -36,9 +36,9 @@
       "pushes": 35
     },
     "f657e94a7eaf": {
-      "last": "2026-12-15T17:51:03-05:00",
-      "openings": 123,
-      "pushes": 87
+      "last": "2026-12-16T11:15:49-05:00",
+      "openings": 124,
+      "pushes": 88
     }
   },
   "throttle": {
@@ -51,7 +51,7 @@
       "pending": {}
     },
     "f657e94a7eaf": {
-      "last": "2026-12-15T17:51:03-05:00",
+      "last": "2026-12-16T11:15:49-05:00",
       "pending": {}
     }
   }
