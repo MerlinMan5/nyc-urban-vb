@@ -660,3 +660,5 @@ seen_at,venue,session,court,status,action
 2026-12-18 11:50 ET,Beacon,12/18,Advanced C?,open:3,changed
 2026-12-18 12:01 ET,LGA,12/18,Intermediate C2,open:1,changed
 2026-12-18 12:15 ET,BrandeisSun,12/20,Beginner C1,open:1,changed
+2026-12-18 12:21 ET,BrandeisSun,12/20,Beginner C1,sold_out,changed
+2026-12-18 12:21 ET,BrandeisSun,12/20,Intermediate C1,open:1,changed
