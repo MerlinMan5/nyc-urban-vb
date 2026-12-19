@@ -1,26 +1,15 @@
 {
-  "updated": "2026-12-14T00:01:15-05:00",
+  "updated": "2026-12-19T00:01:02-05:00",
   "venues": {
     "Beacon": {
-      "dates": [
-        "12/18"
-      ],
+      "dates": [],
       "label": "Beacon \u00b7 Fri",
-      "levels": [
-        "Advanced",
-        "Advanced Intermediate"
-      ]
+      "levels": []
     },
     "BrandeisFri": {
-      "dates": [
-        "12/18"
-      ],
+      "dates": [],
       "label": "Brandeis \u00b7 Fri",
-      "levels": [
-        "Beg & Adv Beg",
-        "Beginner/Small Ct.",
-        "Intermediate"
-      ]
+      "levels": []
     },
     "BrandeisSun": {
       "dates": [
@@ -38,13 +27,9 @@
       "levels": []
     },
     "LGA": {
-      "dates": [
-        "12/18"
-      ],
+      "dates": [],
       "label": "LaGuardia \u00b7 Fri",
-      "levels": [
-        "Intermediate"
-      ]
+      "levels": []
     },
     "W50": {
       "dates": [],
