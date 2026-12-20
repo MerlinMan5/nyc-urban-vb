@@ -1,8 +1,8 @@
 {
   "catalog_digest": "{\"Beacon\": {\"dates\": [], \"label\": \"Beacon \\u00b7 Fri\", \"levels\": []}, \"BrandeisFri\": {\"dates\": [], \"label\": \"Brandeis \\u00b7 Fri\", \"levels\": []}, \"BrandeisSun\": {\"dates\": [\"12/20\"], \"label\": \"Brandeis \\u00b7 Sun\", \"levels\": [\"Beginner\", \"Intermediate\"]}, \"Clinics\": {\"dates\": [], \"label\": \"Sunday Clinics\", \"levels\": []}, \"LGA\": {\"dates\": [], \"label\": \"LaGuardia \\u00b7 Fri\", \"levels\": []}, \"W50\": {\"dates\": [], \"label\": \"W50th Street Campus \\u00b7 Fri\", \"levels\": []}}",
   "health": {
-    "checked": "2026-12-19T00:00:43-05:00",
-    "last_ok": "2026-12-19T00:00:43-05:00",
+    "checked": "2026-12-20T00:00:36-05:00",
+    "last_ok": "2026-12-20T00:00:36-05:00",
     "ok": true,
     "read": true,
     "write": true
