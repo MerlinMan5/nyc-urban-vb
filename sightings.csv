@@ -713,3 +713,10 @@ seen_at,venue,session,court,status,action
 2026-12-21 14:10 ET,LGA,01/08,Intermediate C1,open:5,changed
 2026-12-21 14:10 ET,LGA,01/29,Intermediate C1,open:5,changed
 2026-12-21 14:10 ET,Beacon,01/22,Advanced C?,open:4,changed
+2026-12-21 14:15 ET,LGA,01/08,Intermediate C1,open:4,changed
+2026-12-21 14:15 ET,LGA,01/15,Intermediate C1,open:5,changed
+2026-12-21 14:15 ET,LGA,01/29,Intermediate C1,open:4,changed
+2026-12-21 14:15 ET,Beacon,01/08,Advanced C?,sold_out,changed
+2026-12-21 14:15 ET,Beacon,01/15,Advanced C?,sold_out,changed
+2026-12-21 14:15 ET,Beacon,01/22,Advanced C?,sold_out,changed
+2026-12-21 14:15 ET,Beacon,01/29,Advanced C?,sold_out,changed
