@@ -692,3 +692,19 @@ seen_at,venue,session,court,status,action
 2026-12-18 17:45 ET,LGA,12/18,Intermediate C2,sold_out,changed
 2026-12-18 17:55 ET,Beacon,12/18,Advanced C?,open:3,changed
 2026-12-18 18:25 ET,Beacon,12/18,Advanced C?,open:2,changed
+2026-12-21 13:55 ET,LGA,01/08,Intermediate C1,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/08,Intermediate C2,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/15,Intermediate C1,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/15,Intermediate C2,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/22,Intermediate C1,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/22,Intermediate C2,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/29,Intermediate C1,open:6+,baseline
+2026-12-21 13:55 ET,LGA,01/29,Intermediate C2,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/08,Advanced C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/08,Advanced Intermediate C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/15,Advanced C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/15,Advanced Intermediate C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/22,Advanced C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/22,Advanced Intermediate C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/29,Advanced C?,open:6+,baseline
+2026-12-21 13:55 ET,Beacon,01/29,Advanced Intermediate C?,open:6+,baseline
