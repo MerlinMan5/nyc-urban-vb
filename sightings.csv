@@ -745,3 +745,7 @@ seen_at,venue,session,court,status,action
 2026-12-21 15:11 ET,LGA,01/29,Intermediate C2,open:3,changed
 2026-12-21 15:11 ET,Beacon,01/15,Advanced C?,sold_out,changed
 2026-12-21 15:11 ET,Beacon,01/22,Advanced C?,sold_out,changed
+2026-12-21 15:16 ET,LGA,01/08,Intermediate C2,open:1,changed
+2026-12-21 15:16 ET,LGA,01/15,Intermediate C2,sold_out,changed
+2026-12-21 15:16 ET,LGA,01/22,Intermediate C2,open:1,changed
+2026-12-21 15:16 ET,LGA,01/29,Intermediate C2,open:2,changed
