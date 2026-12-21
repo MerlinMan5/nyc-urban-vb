@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T00:01:02-05:00",
+  "updated": "2026-12-21T00:01:02-05:00",
   "venues": {
     "Beacon": {
       "dates": [],
@@ -12,14 +12,9 @@
       "levels": []
     },
     "BrandeisSun": {
-      "dates": [
-        "12/20"
-      ],
+      "dates": [],
       "label": "Brandeis \u00b7 Sun",
-      "levels": [
-        "Beginner",
-        "Intermediate"
-      ]
+      "levels": []
     },
     "Clinics": {
       "dates": [],
