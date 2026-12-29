@@ -804,3 +804,4 @@ seen_at,venue,session,court,status,action
 2026-12-29 18:00 ET,BrandeisSun,01/31,Intermediate C1,sold_out,baseline
 2026-12-29 18:00 ET,BrandeisSun,01/31,Intermediate C2,open:6+,baseline
 2026-12-29 18:25 ET,BrandeisSun,01/17,Intermediate C2,open:1,changed
+2026-12-29 18:30 ET,BrandeisSun,01/17,Intermediate C2,sold_out,changed
