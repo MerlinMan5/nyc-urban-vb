@@ -86,8 +86,6 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
           SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.screenshots && '1' || '0' }}
           NYU_TARGETS: ${{ inputs.targets || vars.NYU_TARGETS || 'any' }}
-          NYU_LGA_URL: ${{ vars.NYU_LGA_URL }}
-          NYU_BEACON_URL: ${{ vars.NYU_BEACON_URL }}
           NYU_FIRST: ${{ secrets.NYU_FIRST }}
           NYU_LAST: ${{ secrets.NYU_LAST }}
           NYU_EMAIL: ${{ secrets.NYU_EMAIL }}

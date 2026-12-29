@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Offline test against tests/mock_site (six venue tabs on one page, like the real site).
+# Offline test against tests/mock_site (games.json, same shape as the real feed).
 #  1. per-person routing: each person only gets lines matching their venues/levels/snooze; paused gets nothing
 #  2. same page again: no repeat alerts
 #  3. probe: reads every venue tab with levels
@@ -20,7 +20,7 @@ cat > "$DATA/users.json" <<'JSON'
    "rules":[{"venue":"LGA","levels":[]}]}
 ]
 JSON
-export NYU_NOTIFY_DRY=1 NYU_LGA_URL="http://localhost:$PORT/index.html" NYU_DATA_DIR="$DATA" NYU_USERS_FILE="$DATA/users.json"
+export NYU_NOTIFY_DRY=1 NYU_API_URL="http://localhost:$PORT/games.json" NYU_DATA_DIR="$DATA" NYU_USERS_FILE="$DATA/users.json"
 
 echo "== 0. first run re-baselines silently"; OUT0=$(python3 bot.py); echo "$OUT0"
 python3 - "$DATA/state.json" <<'PY'
@@ -51,4 +51,11 @@ import json,sys; d=sys.argv[1]
 assert "LGA" in json.load(open(d+"/catalog.json"))["venues"]
 st=json.load(open(d+"/state.json"))["stats"]; assert len(st)==2 and all(v["pushes"]==1 for v in st.values()), st
 PY2
+echo "== 4. feed down: silent, keeps last_seen, records scan_fail; clears on recovery"
+OUT4=$(NYU_API_URL="http://localhost:$PORT/nope.json" python3 bot.py); echo "$OUT4"
+grep -q "NOTIFY" <<<"$OUT4" && fail "alerted with the feed down"
+python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); assert s["scan_fail"]["since"] and s["last_seen"]' "$DATA/state.json" || fail "scan_fail not recorded"
+OUT5=$(python3 bot.py)
+grep -q "NOTIFY" <<<"$OUT5" && fail "re-alerted after recovery"
+python3 -c 'import json,sys; assert "scan_fail" not in json.load(open(sys.argv[1]))' "$DATA/state.json" || fail "scan_fail not cleared"
 echo PASS
