@@ -18,7 +18,7 @@ LGA 12/04 Court 2: 4 open
 Beacon 11/20 Court ?: 2 open
 ```
 
-The site shows the exact count when 5 or fewer spots are left, and "Yes" when there are more. The bot reports "Yes" as `6+`.
+Open spots are `Max - Reserved` from the site's feed. More than 5 is reported as `6+`, so big sessions don't ping on every change.
 
 Every status change is appended to `sightings.csv` (venue, session, court, status). That's the history of when spots open.
 
@@ -38,15 +38,13 @@ Every status change is appended to `sightings.csv` (venue, session, court, statu
 
    Restore someone with their old link and ntfy topic: `/api/admin?k=ADMIN&action=create&name=NAME&token=OLD_TOKEN&topic=OLD_TOPIC`.
 
-Venues are tabs on the same signup page, so the bot clicks "Laguardia" and "Beacon" and keeps only rows whose Gym column matches.
+Sessions come from the public JSON feed behind https://www.nyurban.com/openplay/vb (`getOpenPlayGames/VB`), sorted into venues by gym name and weekday. If the feed can't be read, `state.json` gets a `scan_fail` entry with the start time and error (never pushed).
 
 Optional Variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `NYU_TARGETS` | `any` | `any`, `today`, or `11/20 12/04` |
-| `NYU_LGA_URL` | LaGuardia Friday page | signup page URL |
-| `NYU_BEACON_URL` | same page | only if Beacon turns out to have its own URL |
 | `NYU_MODE` | `alert` | `buy` = old single-ticket auto-buy  |
 
 Buy mode also needs Secrets `NYU_FIRST`, `NYU_LAST`, `NYU_EMAIL`, `NYU_CARD_NUMBER`, `NYU_CARD_EXP` (MM/YY), `NYU_CARD_CVV`, `NYU_CARD_ZIP`, and optionally `NYU_USERNAME`/`NYU_PASSWORD`. It buys at most one ticket per date (tracked in `state.json`).
@@ -55,7 +53,7 @@ Buy mode also needs Secrets `NYU_FIRST`, `NYU_LAST`, `NYU_EMAIL`, `NYU_CARD_NUMB
 
 - Offline: `./tests/run_mock.sh`. It runs against a local mock of the site: alerts, the Beacon level filter, no repeat alerts, and a buy-mode dry run.
 - Live observe: Actions → watch → Run workflow, mode `alert`. The log prints every row it saw at each venue.
-- **Live probe (dry run of checkout):** Run workflow with mode `probe` and `probe_venue` set to a venue that has open spots (default `Brandeis`). It clicks the tab, takes the first open session, fills the form with placeholder info (Test Probe / probe@example.com), clicks **Checkout**, fills a dummy card, finds the Pay button, and **stops without paying**. It logs the structure of every page (field names and types, never values), so any broken selector can be fixed straight from the log. Probe runs write nothing back to the repo.
+- **Live probe (dry run of checkout):** the plain probe works; the checkout half was written for the old site and will not work on the new cart. Run workflow with mode `probe` and `probe_venue` set to a venue that has open spots (default `Brandeis`). It clicks the tab, takes the first open session, fills the form with placeholder info (Test Probe / probe@example.com), clicks **Checkout**, fills a dummy card, finds the Pay button, and **stops without paying**. It logs the structure of every page (field names and types, never values), so any broken selector can be fixed straight from the log. Probe runs write nothing back to the repo.
 
 ## Notes
 

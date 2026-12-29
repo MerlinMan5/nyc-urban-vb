@@ -2,7 +2,7 @@
 NY Urban open-play watcher (alert-only by default).
 
 Each run:
-  1. Loads every watched session page (LaGuardia; Beacon "Advanced Intermediate" only).
+  1. Reads every open-play session from the JSON feed behind nyurban.com/openplay/vb.
   2. Logs each row's status (+ spots left when the site shows a number).
   3. Appends changes to sightings.csv and pushes a phone alert when spots open
      or the count goes up. One line per court.
@@ -51,7 +51,10 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import Page, TimeoutError as PWTimeout, sync_playwright
 
 ET = ZoneInfo("America/New_York")
-DEFAULT_LGA_URL = "https://www.nyurban.com/open-play-volleyball-no/?id=35&gametypeid=1&filter_id=1"
+SIGNUP_URL = "https://www.nyurban.com/openplay/vb"
+# Public feed the signup page itself loads (site relaunched Dec 2026). Lists every session, no login.
+GAMES_URL = "https://www.nyurban.com/API/portal/public/getOpenPlayGames/VB"
+DEFAULT_LGA_URL = SIGNUP_URL
 ROOT = Path(os.environ.get("NYU_DATA_DIR") or Path(__file__).parent)
 STATE_FILE = ROOT / "state.json"
 SIGHTINGS_FILE = ROOT / "sightings.csv"
@@ -167,84 +170,98 @@ def _settle(page: Page) -> None:
 
 
 
-# ---------- venues (tabs on the signup page) ----------
+# ---------- venues ----------
 
 VENUES = [
-    # key, label shown to people, exact tab text, optional row filters that confirm the tab really switched
-    # loc = the site's location id (3rd SwitchMenu arg). The mobile page opens the tab named by ?id=<loc>.
-    {"key": "LGA", "label": "LaGuardia · Fri", "tab": "Laguardia / Fri.", "gym_rx": r"la\s*guardia", "loc": 35},
-    {"key": "W50", "label": "W50th Street Campus · Fri", "tab": "W50th Street Campus / Fri.", "loc": 43},
-    {"key": "Beacon", "label": "Beacon · Fri", "tab": "Beacon / Fri.", "gym_rx": r"beacon", "loc": 34},
-    {"key": "BrandeisFri", "label": "Brandeis · Fri", "tab": "Brandeis / Fri.", "day_rx": r"\bFri\b", "loc": 6},
-    {"key": "BrandeisSun", "label": "Brandeis · Sun", "tab": "Brandeis / Sunday", "day_rx": r"\bSun\b", "loc": 18},
-    {"key": "Clinics", "label": "Sunday Clinics", "tab": "Clinics", "loc": 32},
+    # key (also used in people's prefs, so don't rename), label shown to people, gym name, optional weekday
+    {"key": "LGA", "label": "LaGuardia · Fri", "gym_rx": r"la\s*guardia"},
+    {"key": "W50", "label": "W50th Street Campus · Sat", "gym_rx": r"w\.?\s*50"},
+    {"key": "Beacon", "label": "Beacon · Fri", "gym_rx": r"beacon"},
+    {"key": "BrandeisFri", "label": "Brandeis · Fri", "gym_rx": r"brandeis", "day": "Fri"},
+    {"key": "BrandeisSun", "label": "Brandeis · Sun", "gym_rx": r"brandeis", "day": "Sun"},
+    {"key": "Clinics", "label": "Clinics"},  # any gym; matched on the word "clinic"
 ]
 VENUE_LABEL = {v["key"]: v["label"] for v in VENUES}
 VENUE_ORDER = [v["key"] for v in VENUES]
-
-
-def venue_url(base: str, venue: str) -> str:
-    """Signup URL that opens straight on `venue`'s tab (mobile honors ?id=<loc>)."""
-    loc = next((v.get("loc") for v in VENUES if v["key"] == venue), None)
-    if not loc:
-        return base
-    return re.sub(r"([?&]id=)\d+", rf"\g<1>{loc}", base) if re.search(r"[?&]id=\d+", base) \
-        else base + ("&" if "?" in base else "?") + f"id={loc}"
 
 
 def line_venue(row_key_: str) -> str:
     return row_key_.split(" ", 1)[0]
 
 
-def select_tab_exact(page: Page, text: str) -> bool:
-    want = " ".join(text.split()).lower()
-    for css in ("a", "button, [onclick]", "li"):
-        loc = page.locator(css)
-        for i in range(min(loc.count(), 300)):
-            el = loc.nth(i)
-            try:
-                if " ".join(el.inner_text().split()).lower() == want and el.is_visible():
-                    el.click()
-                    _settle(page)
-                    return True
-            except Exception:
-                pass
-    return select_tab(page, text.split("/")[0].strip())
+def fetch_games() -> list[dict]:
+    """Every listed session. Raises if the feed is down or no longer looks like the feed."""
+    req = urllib.request.Request(env("NYU_API_URL") or GAMES_URL,
+                                 headers={"User-Agent": "nyurban-bot", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        body = json.loads(r.read())
+    if body.get("status") != "Success" or not isinstance(body.get("result"), list):
+        raise ValueError("unexpected feed response")
+    return body["result"]
 
 
-def row_sig(rows: list[dict]) -> tuple:
-    return tuple(r["text"] for r in rows)
+def game_row(g: dict) -> dict:
+    """One feed entry -> the row shape the rest of the bot uses."""
+    day = datetime.strptime(g["Date"], "%m/%d/%Y")
+    level_text = " ".join(g["Level"].split())
+    cm = re.search(r"Court\s*(\d+)", level_text, re.I)
+    level, _, start = parse_level_gym([day.strftime("%a %m/%d"), level_text, g["Time"]])
+    flags = " ".join(str(g.get(k) or "") for k in ("Status", "GameStatusAbbr"))
+    left = max(0, int(g["Max"]) - int(g["Reserved"]))
+    cancelled = "cancel" in flags.lower()
+    is_open = left > 0 and not cancelled
+    count = min(left, 6) if is_open else None  # 6 = "6+": big sessions shouldn't ping on every change
+    return {
+        "date": day.strftime("%m/%d"),
+        "day": day.strftime("%a"),
+        "court": cm.group(1) if cm else "?",
+        "level": level,
+        "gym": g["Gym"],
+        "start": start,
+        "clinic": "clinic" in f"{g.get('Event') or ''} {level_text}".lower(),
+        "open": is_open,
+        "count": count,
+        "status": f"open:{fmt_count(count)}" if is_open else ("unavailable" if cancelled else "sold_out"),
+    }
 
 
-def scan_all(page: Page, url: str) -> dict:
-    """{venue_key: rows} for every tab; None for a tab that failed to load or didn't switch."""
-    out: dict = {}
-    try:
-        page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        default_sig = row_sig(read_rows(page))  # page opens on LaGuardia
-    except Exception as e:
-        log(f"page load failed ({type(e).__name__})")
-        return {v["key"]: None for v in VENUES}
+def row_venue(r: dict) -> str | None:
+    if r["clinic"]:
+        return "Clinics"
     for v in VENUES:
-        key = v["key"]
-        try:
-            page.goto(url, wait_until="domcontentloaded", timeout=30000)
-            clicked = select_tab_exact(page, v["tab"])
-            rows = read_rows(page)
-        except Exception as e:
-            log(f"{key}: load failed ({type(e).__name__})")
-            out[key] = None
-            continue
-        if not clicked or (key != "LGA" and rows and row_sig(rows) == default_sig):
-            log(f"{key}: tab '{v['tab']}' didn't switch; skipping this run")
-            out[key] = None
-            continue
-        if v.get("gym_rx"):
-            rows = [r for r in rows if re.search(v["gym_rx"], r["text"], re.I)]
-        if v.get("day_rx"):
-            rows = [r for r in rows if re.search(v["day_rx"], r["text"])]
-        out[key] = rows
-    return out
+        if v.get("gym_rx") and re.search(v["gym_rx"], r["gym"], re.I) and v.get("day", r["day"]) == r["day"]:
+            return v["key"]
+    return None
+
+
+def scan_all() -> tuple[dict, str]:
+    """({venue_key: rows}, ""), or ({venue_key: None}, reason) when the feed couldn't be read."""
+    try:
+        rows = [game_row(g) for g in fetch_games()]
+    except Exception as e:
+        why = f"{type(e).__name__}: {e}"[:150]
+        log(f"SCAN FAILED ({why})")
+        return {v["key"]: None for v in VENUES}, why
+    out: dict = {v["key"]: [] for v in VENUES}
+    unknown = set()
+    for r in rows:
+        key = row_venue(r)
+        if key:
+            out[key].append(r)
+        else:
+            unknown.add(f"{r['gym']} {r['day']}")
+    if unknown:
+        log(f"sessions at venues the bot doesn't know: {sorted(unknown)}")
+    return out, ""
+
+
+def watch_scan_health(state: dict, why: str) -> None:
+    """Record when reading the site started failing (recorded only; no push)."""
+    if not why:
+        state.pop("scan_fail", None)
+    else:
+        prev = state.get("scan_fail") or {}
+        state["scan_fail"] = {"since": prev.get("since") or now().isoformat(timespec="seconds"), "error": why}
 
 
 # ---------- per-person preferences (Vercel app) ----------
@@ -799,7 +816,7 @@ def probe(page: Page) -> int:
     url = env("NYU_LGA_URL") or DEFAULT_LGA_URL
     venue = env("NYU_PROBE_VENUE") or "Brandeis"
     # 1. what alert mode sees at every venue tab
-    scans = scan_all(page, url)
+    scans, _ = scan_all()
     for key, rows in scans.items():
         if rows is None:
             log(f"[venue {key}] FAILED to read")
@@ -815,7 +832,7 @@ def probe(page: Page) -> int:
         log(f"prefs: error {type(e).__name__}")
     if env("NYU_PROBE_CHECKOUT") != "1":
         return 0
-    # 2. checkout dry run
+    # 2. checkout dry run (written for the pre-Dec-2026 site; needs a rewrite for the new cart flow)
     page.goto(url, wait_until="domcontentloaded", timeout=30000)
     dump_page(page, "signup page (before tab)")
     tabs = page.evaluate("""() => [...document.querySelectorAll('a,button,li,option')]
@@ -869,7 +886,6 @@ def probe(page: Page) -> int:
 
 def run(args) -> int:
     mode = env("NYU_MODE") or "alert"
-    url = env("NYU_LGA_URL") or env("NYU_URL") or DEFAULT_LGA_URL
     log(f"start  mode={mode}")
 
     if mode == "ping":
@@ -879,18 +895,19 @@ def run(args) -> int:
         log("buy mode was retired; the bot is alert-only")
         return 1
 
+    if mode != "probe":
+        return alert(SIGNUP_URL)
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=not args.headed)
         page = browser.new_page(viewport={"width": 1280, "height": 1800})
         try:
-            if mode == "probe":
-                return probe(page)
-            return alert(page, url)
+            return probe(page)
         finally:
             browser.close()
 
 
-def alert(page: Page, url: str) -> int:
+def alert(url: str) -> int:
     state = load_state()
     rebaseline = state.get("key_version") != KEY_VERSION
     if rebaseline:
@@ -901,7 +918,8 @@ def alert(page: Page, url: str) -> int:
     if source != "file":
         daily_health_check(state)
 
-    scans = scan_all(page, url)
+    scans, why = scan_all()
+    watch_scan_health(state, why)
     new_seen: dict = {}
     per_user: dict[str, dict[str, str]] = {}  # uid -> {row_key: line}, new this run
     rows_now: dict[str, tuple[str, dict]] = {}  # row_key -> (venue, row) for rows scanned this run
@@ -1006,11 +1024,10 @@ def flush(state: dict, users: list[dict], per_user: dict, seen: dict, rows_now: 
         quiet = in_quiet(u, t_now)
         due = not quiet and (not freq or last is None or (t_now - last).total_seconds() >= (freq - FREQ_SLACK_MIN) * 60)
         if keep and due:
-            # highest-priority venue first; the tap opens that venue's tab
+            # highest-priority venue first
             order = sorted(keep, key=lambda k: VENUE_ORDER.index(line_venue(k)) if line_venue(k) in VENUE_ORDER else 99)
             keep = {k: keep[k] for k in order}
-            tap = venue_url(click, line_venue(order[0])) if click else ""
-            notify("\n".join(keep.values()), u["topic"], who=u["id"], click=tap)
+            notify("\n".join(keep.values()), u["topic"], who=u["id"], click=click)
             sent[u["id"]] = len(keep)
             t = {"last": t_now.isoformat(timespec="seconds"), "pending": {}}
         else:

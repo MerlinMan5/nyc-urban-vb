@@ -1,0 +1,149 @@
+{
+ "status": "Success",
+ "result": [
+  {
+   "lngGameID": 0,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "LaGuardia H.S.",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 1",
+   "Status": null,
+   "Reserved": 24,
+   "Max": 24
+  },
+  {
+   "lngGameID": 1,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "LaGuardia H.S.",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 2",
+   "Status": null,
+   "Reserved": 23,
+   "Max": 24
+  },
+  {
+   "lngGameID": 2,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "LaGuardia H.S.",
+   "Date": "12/04/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 1",
+   "Status": null,
+   "Reserved": 24,
+   "Max": 24
+  },
+  {
+   "lngGameID": 3,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "LaGuardia H.S.",
+   "Date": "12/04/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 2",
+   "Status": null,
+   "Reserved": 20,
+   "Max": 24
+  },
+  {
+   "lngGameID": 4,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "W50th Street Campus",
+   "Date": "11/21/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 1",
+   "Status": null,
+   "Reserved": 24,
+   "Max": 24
+  },
+  {
+   "lngGameID": 5,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Brandeis H.S.",
+   "Date": "11/22/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Advanced",
+   "Status": null,
+   "Reserved": 21,
+   "Max": 24
+  },
+  {
+   "lngGameID": 6,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Brandeis H.S.",
+   "Date": "11/22/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Beginner Clinic",
+   "Status": null,
+   "Reserved": 24,
+   "Max": 24
+  },
+  {
+   "lngGameID": 7,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Beacon HS",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Advanced - Court 1",
+   "Status": null,
+   "Reserved": 19,
+   "Max": 24
+  },
+  {
+   "lngGameID": 8,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Beacon HS",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Advanced Intermediate - Court 2",
+   "Status": null,
+   "Reserved": 22,
+   "Max": 24
+  },
+  {
+   "lngGameID": 9,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Beacon HS",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Advanced Intermediate - Court 3",
+   "Status": null,
+   "Reserved": 24,
+   "Max": 24
+  },
+  {
+   "lngGameID": 10,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Brandeis H.S.",
+   "Date": "11/20/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Intermediate - Court 1",
+   "Status": null,
+   "Reserved": 9,
+   "Max": 24
+  },
+  {
+   "lngGameID": 11,
+   "Event": "VB - Open Play",
+   "GameStatusAbbr": null,
+   "Gym": "Brandeis H.S.",
+   "Date": "12/04/2026",
+   "Time": "7:00 pm - 10:30 pm",
+   "Level": "Beginner/Small Ct.",
+   "Status": null,
+   "Reserved": 19,
+   "Max": 24
+  }
+ ]
+}
