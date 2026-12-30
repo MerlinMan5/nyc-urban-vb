@@ -1,8 +1,8 @@
 {
   "catalog_digest": "{\"Beacon\": {\"dates\": [\"01/08\", \"01/15\", \"01/22\", \"01/29\"], \"label\": \"Beacon \\u00b7 Fri\", \"levels\": [\"Advanced\", \"Advanced Intermediate\"]}, \"BrandeisFri\": {\"dates\": [\"01/08\", \"01/15\", \"01/22\", \"01/29\"], \"label\": \"Brandeis \\u00b7 Fri\", \"levels\": [\"Beg & Adv Beg\", \"Beginner/Small Ct.\", \"Intermediate\"]}, \"BrandeisSun\": {\"dates\": [\"01/03\", \"01/10\", \"01/17\", \"01/24\", \"01/31\"], \"label\": \"Brandeis \\u00b7 Sun\", \"levels\": [\"Beginner\", \"Intermediate\"]}, \"Clinics\": {\"dates\": [], \"label\": \"Clinics\", \"levels\": []}, \"LGA\": {\"dates\": [\"01/08\", \"01/15\", \"01/22\", \"01/29\"], \"label\": \"LaGuardia \\u00b7 Fri\", \"levels\": [\"Intermediate\"]}, \"W50\": {\"dates\": [], \"label\": \"W50th Street Campus \\u00b7 Sat\", \"levels\": []}}",
   "health": {
-    "checked": "2026-12-29T00:01:17-05:00",
-    "last_ok": "2026-12-29T00:01:17-05:00",
+    "checked": "2026-12-30T00:00:36-05:00",
+    "last_ok": "2026-12-30T00:00:36-05:00",
     "ok": true,
     "read": true,
     "write": true
