@@ -809,3 +809,6 @@ seen_at,venue,session,court,status,action
 2026-12-29 19:25 ET,Beacon,01/15,Advanced Intermediate C?,open:2,changed
 2026-12-29 19:25 ET,Beacon,01/22,Advanced Intermediate C?,open:1,changed
 2026-12-29 19:25 ET,Beacon,01/29,Advanced Intermediate C?,open:1,changed
+2026-12-29 19:31 ET,Beacon,01/15,Advanced Intermediate C?,open:1,changed
+2026-12-29 19:31 ET,Beacon,01/22,Advanced Intermediate C?,sold_out,changed
+2026-12-29 19:31 ET,Beacon,01/29,Advanced Intermediate C?,sold_out,changed
